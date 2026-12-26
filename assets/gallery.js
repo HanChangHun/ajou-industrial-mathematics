@@ -16,19 +16,31 @@ const prev = document.querySelector("#prev");
 const next = document.querySelector("#next");
 const statusText = document.querySelector("#status");
 let current = 0;
+let visibleStrip = null;
 
 function updateStrip() {
   const count = getComputedStyle(results).gridTemplateColumns.split(" ").length;
-  const start = Math.min(Math.floor(current / count) * count, links.length - count);
-  links.forEach((link, i) => {
-    link.hidden = i < start || i >= start + count;
-    if (!link.hidden && !link.querySelector("img")) {
+  const start = Math.min(Math.floor(current / count) * count, Math.max(0, links.length - count));
+  const end = Math.min(start + count, links.length);
+  if (visibleStrip && start === visibleStrip.start && end === visibleStrip.end) return;
+
+  // All links start visible. After setup, update only links entering or leaving the strip.
+  const previous = visibleStrip ?? { start: 0, end: links.length };
+  for (let i = previous.start; i < previous.end; i++) {
+    if (i < start || i >= end) links[i].hidden = true;
+  }
+  for (let i = start; i < end; i++) {
+    if (visibleStrip && i >= previous.start && i < previous.end) continue;
+    const link = links[i];
+    link.hidden = false;
+    if (!link.querySelector("img")) {
       const thumbnail = new Image(1024, 512);
       thumbnail.alt = "";
       thumbnail.src = link.href;
       link.prepend(thumbnail);
     }
-  });
+  }
+  visibleStrip = { start, end };
 }
 
 function show(index, updateURL = true) {
