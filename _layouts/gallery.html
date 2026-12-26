@@ -1,0 +1,95 @@
+{% assign galleries = site.galleries | sort: "number" -%}
+{% assign current = page -%}
+{% unless page.number -%}
+  {% assign current = galleries | where: "group", "overview" | first -%}
+{% endunless -%}
+{% assign order_key = current.order -%}
+{% assign sequence = site.data.orders[order_key] -%}
+{% capture prefix %}./{{ current.folder }}/{{ current.prefix }}{% endcapture -%}
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ current.label }} · {{ site.title }} | 아주대 산업수학</title>
+  <meta name="description" content="아주대학교 2020년 1학기 산업수학 프로젝트. 희귀 자세 탐지 결과를 촬영 장면과 3차원 관절 좌표로 살펴봅니다.">
+  <link rel="stylesheet" href="./assets/gallery.css">
+  <script defer src="./assets/gallery.js"></script>
+</head>
+<body>
+  <a href="#viewer" class="skip">결과로 바로 가기</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./" lang="en">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M4 14l8-4 8 3 8-7M16 12l-2 8-8 8m8-8 9 2 3 7" />
+          <circle cx="17" cy="5" r="3"/><circle cx="14" cy="20" r="2.4"/>
+          <circle cx="4" cy="14" r="2"/><circle cx="28" cy="6" r="2"/>
+          <circle cx="6" cy="28" r="2"/><circle cx="26" cy="29" r="2"/>
+        </svg>
+        {{ site.title }}
+      </a>
+      <a href="{{ site.github.repository_url | default: 'https://github.com/HanChangHun/ajou-industrial-mathematics' }}" class="source" lang="en">GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="course">아주대학교 산업수학 <span>2020년 1학기</span></p>
+      <h1>희귀 자세 탐지</h1>
+      <p>관절 16곳의 탐지 결과와 종합 결과를 모았습니다. 왼쪽은 촬영 장면, 오른쪽은 같은 자세의 3차원 관절 좌표입니다.</p>
+    </div>
+
+    <div class="workspace">
+      <nav aria-label="결과 선택">
+        <details open id="menu">
+          <summary>결과 선택 <span>{{ current.label }}</span></summary>
+          {% assign group_ids = "overview,core,arm,leg" | split: "," %}
+          {% assign group_names = "종합,머리와 몸통,팔,다리" | split: "," %}
+          {% for id in group_ids %}
+            {% assign entries = galleries | where: "group", id %}
+            {% unless id == "overview" %}<h2>{{ group_names[forloop.index0] }}</h2>{% endunless %}
+            <div class="joints {{ id }}">
+              {% for entry in entries %}
+                <a href=".{{ entry.url }}" {% if entry.number == current.number %}aria-current="page"{% endif %} title="{{ entry.title | escape }}">{{ entry.label }}</a>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </details>
+      </nav>
+
+      <section id="viewer" aria-labelledby="name">
+        <div class="bar">
+          <h2 id="name">{{ current.label }} <span lang="en">{{ current.title }}</span></h2>
+          <a id="original" href="{{ prefix }}{{ sequence.first }}.png" target="_blank" rel="noopener" aria-label="원본 이미지 열기 (새 탭)">원본 보기
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-9 9m-1-9H4v16h16v-6"/></svg>
+          </a>
+        </div>
+        <figure>
+          <img width="1024" height="512" id="image" src="{{ prefix }}{{ sequence.first }}.png" alt="{{ current.label }} 1번째 촬영 장면과 3차원 관절 좌표">
+          <figcaption class="bar" id="controls" hidden>
+            <button id="prev" type="button" aria-keyshortcuts="ArrowLeft">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>이전
+            </button>
+            <div class="counter">
+              <select aria-label="표시 순서로 이동" id="position"></select> <span>/ {{ sequence.size }}</span>
+            </div>
+            <button id="next" type="button" aria-keyshortcuts="ArrowRight">다음
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </figcaption>
+        </figure>
+        <div id="results" aria-label="결과 목록" role="group" data-label="{{ current.label }}">
+          {% for file_id in sequence -%}
+            <a href="{{ prefix }}{{ file_id }}.png" aria-label="{{ forloop.index }}번째 결과"><span>{{ forloop.index }}</span></a>
+          {% endfor %}
+        </div>
+        <p class="note">번호는 원래 페이지의 표시 순서입니다. <span id="hint" hidden>키보드의 ← → 키로 이동할 수 있습니다.</span></p>
+        <p id="status" class="sr" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,1 +1,13 @@
-theme: jekyll-theme-minimal
+title: Rare Pose Detection
+lang: ko
+baseurl: /ajou-industrial-mathematics
+collections:
+  galleries:
+    output: true
+  # Publish static PNGs at their original jointN/ and total/ URLs.
+  results:
+    output: true
+    permalink: /:path
+exclude:
+  - README.md
+  - docs
